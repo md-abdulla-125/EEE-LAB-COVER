@@ -124,14 +124,13 @@ export default function App() {
   };
 
   const handleGetCoverPagePdfBlob = async (): Promise<Blob | null> => {
-    const targetRef =
-      activeSection === 'cover'
-        ? previewRef.current
-        : activeSection === 'ctcover'
-        ? ctPreviewRef.current
-        : (assignmentPreviewRef.current || previewRef.current);
-    if (!targetRef) return null;
-    return await generateCoverPdfBlob(targetRef);
+    if (activeSection === 'cover') {
+      return await generateCoverPdfBlob('cover', data);
+    }
+    if (activeSection === 'ctcover') {
+      return await generateCoverPdfBlob('ctcover', ctData);
+    }
+    return await generateCoverPdfBlob('assignment', assignmentData);
   };
 
   // Auto-save student persistent fields for Assignment, Lab, and CT Cover
@@ -181,18 +180,13 @@ export default function App() {
   };
 
   const handleExportPdf = async () => {
-    const element = previewRef.current || document.getElementById('cover-page-a4');
-    if (!element) {
-      showToast('error', 'Preview element not found.');
-      return;
-    }
     try {
       setIsExportingPdf(true);
-      await exportToPdf(element, data);
+      await exportToPdf(data);
       showToast('success', 'PDF cover page generated and downloaded successfully!');
     } catch (err) {
       console.error('PDF export failed:', err);
-      showToast('error', 'Failed to generate PDF. You can also use the "Print / Save as PDF" button.');
+      showToast('error', 'Failed to generate PDF. Please try again.');
     } finally {
       setIsExportingPdf(false);
     }
@@ -213,18 +207,13 @@ export default function App() {
   };
 
   const handleExportAssignmentPdf = async () => {
-    const element = assignmentPreviewRef.current || document.getElementById('assignment-cover-page-a4');
-    if (!element) {
-      showToast('error', 'Preview element not found.');
-      return;
-    }
     try {
       setIsExportingPdf(true);
-      await exportAssignmentToPdf(element, assignmentData);
+      await exportAssignmentToPdf(assignmentData);
       showToast('success', 'Assignment PDF downloaded successfully!');
     } catch (err) {
       console.error('PDF export failed:', err);
-      showToast('error', 'Failed to generate PDF. You can also use the "Print / Save as PDF" button.');
+      showToast('error', 'Failed to generate PDF. Please try again.');
     } finally {
       setIsExportingPdf(false);
     }
@@ -245,18 +234,13 @@ export default function App() {
   };
 
   const handleExportCtPdf = async () => {
-    const element = ctPreviewRef.current || document.getElementById('ct-cover-page-a4');
-    if (!element) {
-      showToast('error', 'Preview element not found.');
-      return;
-    }
     try {
       setIsExportingPdf(true);
-      await exportCtToPdf(element, ctData);
+      await exportCtToPdf(ctData);
       showToast('success', 'Class Test (CT) PDF downloaded successfully!');
     } catch (err) {
       console.error('PDF export failed:', err);
-      showToast('error', 'Failed to generate CT PDF. You can also use the "Print / Save as PDF" button.');
+      showToast('error', 'Failed to generate CT PDF. Please try again.');
     } finally {
       setIsExportingPdf(false);
     }

@@ -371,7 +371,7 @@ export function getUapOfficialSvgString(): string {
     <path d="M 54 220 C 60 376, 172 438, 250 438 C 328 438, 440 376, 446 220 L 490 220 C 475 420, 340 488, 250 488 C 160 488, 25 420, 10 220 Z" fill="#ffffff" />
     <path d="M 58 220 C 66 364, 168 432, 250 432 C 332 432, 434 364, 442 220 L 486 220 C 472 404, 335 482, 250 482 C 165 482, 28 404, 14 220 Z" fill="#1b3294" stroke="#5cd5f8" stroke-width="3.2" stroke-linejoin="round" />
     <text font-family="'Arial Black', 'Trebuchet MS', 'Impact', sans-serif" font-size="26" font-weight="900" fill="#ffffff" letter-spacing="2.2">
-      <textPath href="#uapOfficialBannerArc" xlink:href="#uapOfficialBannerArc" startOffset="50%" textAnchor="middle">
+      <textPath href="#uapOfficialBannerArc" xlink:href="#uapOfficialBannerArc" startOffset="50%" text-anchor="middle">
         UNIVERSITY OF ASIA PACIFIC
       </textPath>
     </text>
