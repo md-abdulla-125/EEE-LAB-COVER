@@ -61,7 +61,9 @@
   }
 
   /* Pixel-perfect A4 Sheet Printing */
-  #cover-page-a4 {
+  #cover-page-a4,
+  #assignment-cover-page-a4,
+  #ct-cover-page-a4 {
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;

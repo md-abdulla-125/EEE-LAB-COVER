@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
-import { saveAs } from 'file-saver';
+import { bytesToPdfBlob, downloadBlob, normalizePdfFilename } from '../utils/downloadHelper';
 import {
   Upload,
   FileText,
@@ -29,22 +29,24 @@ export const AddPageNumberPdf: React.FC = () => {
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
+    e.target.value = '';
     if (!selectedFile) return;
 
-    if (selectedFile.type !== 'application/pdf' && !selectedFile.name.endsWith('.pdf')) {
+    if (selectedFile.type !== 'application/pdf' && !/\.pdf$/i.test(selectedFile.name)) {
       setStatusMessage({ type: 'error', text: 'Please select a valid PDF file.' });
       return;
     }
 
     try {
       const buffer = await selectedFile.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer);
+      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
       setFile(selectedFile);
       setPageCount(pdf.getPageCount());
       const baseName = selectedFile.name.replace(/\.pdf$/i, '');
       setOutputName(`${baseName}_numbered.pdf`);
       setStatusMessage(null);
-    } catch {
+    } catch (err) {
+      console.error('Failed to read PDF:', err);
       setStatusMessage({ type: 'error', text: 'Failed to read the PDF. It may be password-protected or corrupted.' });
     }
   };
@@ -54,20 +56,21 @@ export const AddPageNumberPdf: React.FC = () => {
     const droppedFile = e.dataTransfer.files?.[0];
     if (!droppedFile) return;
 
-    if (droppedFile.type !== 'application/pdf' && !droppedFile.name.endsWith('.pdf')) {
+    if (droppedFile.type !== 'application/pdf' && !/\.pdf$/i.test(droppedFile.name)) {
       setStatusMessage({ type: 'error', text: 'Please select a valid PDF file.' });
       return;
     }
 
     try {
       const buffer = await droppedFile.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer);
+      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
       setFile(droppedFile);
       setPageCount(pdf.getPageCount());
       const baseName = droppedFile.name.replace(/\.pdf$/i, '');
       setOutputName(`${baseName}_numbered.pdf`);
       setStatusMessage(null);
-    } catch {
+    } catch (err) {
+      console.error('Failed to read dropped PDF:', err);
       setStatusMessage({ type: 'error', text: 'Failed to read the PDF. It may be password-protected or corrupted.' });
     }
   };
@@ -80,7 +83,7 @@ export const AddPageNumberPdf: React.FC = () => {
       setStatusMessage(null);
 
       const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(arrayBuffer);
+      const pdfDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
       const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
       const pages = pdfDoc.getPages();
       const total = pages.length;
@@ -93,7 +96,7 @@ export const AddPageNumberPdf: React.FC = () => {
         }
 
         const page = pages[i];
-        const { width, height } = page.getSize();
+        const { x: boxX, y: boxY, width, height } = page.getCropBox();
         const currentNum = startNumber + (skipCover ? i - 1 : i);
 
         let label = `${currentNum}`;
@@ -111,24 +114,24 @@ export const AddPageNumberPdf: React.FC = () => {
         const textHeight = font.heightAtSize(fontSize);
         const margin = 30; // standard margin in points (~10.5mm)
 
-        let x = width / 2 - textWidth / 2;
-        let y = margin;
+        let x = boxX + width / 2 - textWidth / 2;
+        let y = boxY + margin;
 
         if (position === 'bottom-center') {
-          x = width / 2 - textWidth / 2;
-          y = margin;
+          x = boxX + width / 2 - textWidth / 2;
+          y = boxY + margin;
         } else if (position === 'bottom-right') {
-          x = width - margin - textWidth;
-          y = margin;
+          x = boxX + width - margin - textWidth;
+          y = boxY + margin;
         } else if (position === 'bottom-left') {
-          x = margin;
-          y = margin;
+          x = boxX + margin;
+          y = boxY + margin;
         } else if (position === 'top-right') {
-          x = width - margin - textWidth;
-          y = height - margin - textHeight;
+          x = boxX + width - margin - textWidth;
+          y = boxY + height - margin - textHeight;
         } else if (position === 'top-center') {
-          x = width / 2 - textWidth / 2;
-          y = height - margin - textHeight;
+          x = boxX + width / 2 - textWidth / 2;
+          y = boxY + height - margin - textHeight;
         }
 
         page.drawText(label, {
@@ -141,23 +144,21 @@ export const AddPageNumberPdf: React.FC = () => {
       }
 
       const modifiedPdfBytes = await pdfDoc.save();
-      const blob = new Blob([modifiedPdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
+      const blob = bytesToPdfBlob(modifiedPdfBytes);
       const defaultOriginalName = `${file.name.replace(/\.pdf$/i, '')}_numbered.pdf`;
-      const trimmedOutput = outputName.trim();
-      const finalFilename = trimmedOutput
-        ? (trimmedOutput.toLowerCase().endsWith('.pdf') ? trimmedOutput : `${trimmedOutput}.pdf`)
-        : defaultOriginalName;
+      const finalFilename = normalizePdfFilename(outputName, defaultOriginalName);
 
-      saveAs(blob, finalFilename);
+      downloadBlob(blob, finalFilename);
 
       setStatusMessage({
         type: 'success',
         text: `Successfully added page numbers to ${total} pages! Download started (${finalFilename}).`,
       });
-    } catch {
+    } catch (err) {
+      console.error('Failed to add page numbers:', err);
       setStatusMessage({
         type: 'error',
-        text: 'Error processing PDF. Please check if file is valid.',
+        text: 'Error processing PDF. Please check if the file is valid and not password-locked.',
       });
     } finally {
       setIsProcessing(false);

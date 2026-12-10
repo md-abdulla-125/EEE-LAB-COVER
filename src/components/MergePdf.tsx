@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
-import { saveAs } from 'file-saver';
+import { bytesToPdfBlob, downloadBlob, normalizePdfFilename } from '../utils/downloadHelper';
 import {
   Upload,
   Files,
@@ -43,13 +43,13 @@ export const MergePdf: React.FC<MergePdfProps> = ({ onGetCoverPagePdf }) => {
 
     for (let i = 0; i < fileList.length; i++) {
       const file = fileList[i];
-      if (file.type !== 'application/pdf' && !file.name.endsWith('.pdf')) {
+      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
         continue;
       }
 
       try {
         const buffer = await file.arrayBuffer();
-        const pdf = await PDFDocument.load(buffer);
+        const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
         newItems.push({
           id: `${Date.now()}-${Math.random()}`,
           name: file.name,
@@ -57,10 +57,11 @@ export const MergePdf: React.FC<MergePdfProps> = ({ onGetCoverPagePdf }) => {
           pages: pdf.getPageCount(),
           file,
         });
-      } catch {
+      } catch (err) {
+        console.error(`Failed to load "${file.name}":`, err);
         setStatusMessage({
           type: 'error',
-          text: `Could not load "${file.name}". File might be corrupted.`,
+          text: `Could not load "${file.name}". File might be password-protected or corrupted.`,
         });
       }
     }
@@ -84,7 +85,7 @@ export const MergePdf: React.FC<MergePdfProps> = ({ onGetCoverPagePdf }) => {
       }
 
       const buffer = await coverBlob.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer);
+      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
 
       const coverItem: PdfItem = {
         id: `cover-${Date.now()}`,
@@ -148,22 +149,23 @@ export const MergePdf: React.FC<MergePdfProps> = ({ onGetCoverPagePdf }) => {
           continue;
         }
 
-        const pdf = await PDFDocument.load(buffer);
+        const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
         const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
         copiedPages.forEach((page) => mergedPdf.addPage(page));
       }
 
       const mergedPdfBytes = await mergedPdf.save();
-      const blob = new Blob([mergedPdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const filename = outputName.trim().endsWith('.pdf') ? outputName.trim() : `${outputName.trim()}.pdf`;
+      const blob = bytesToPdfBlob(mergedPdfBytes);
+      const filename = normalizePdfFilename(outputName, 'UAP_EEE102_Lab_Report_Complete.pdf');
 
-      saveAs(blob, filename);
+      downloadBlob(blob, filename);
 
       setStatusMessage({
         type: 'success',
         text: `Successfully merged ${items.length} documents (${mergedPdf.getPageCount()} total pages)!`,
       });
-    } catch {
+    } catch (err) {
+      console.error('Failed to merge PDFs:', err);
       setStatusMessage({
         type: 'error',
         text: 'Failed to merge documents. Ensure all PDF files are valid and unrestricted.',
@@ -236,7 +238,10 @@ export const MergePdf: React.FC<MergePdfProps> = ({ onGetCoverPagePdf }) => {
           type="file"
           accept="application/pdf"
           multiple
-          onChange={(e) => handleFiles(e.target.files)}
+          onChange={(e) => {
+            handleFiles(e.target.files);
+            e.target.value = '';
+          }}
           className="hidden"
         />
       </div>

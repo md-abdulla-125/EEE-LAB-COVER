@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { PDFDocument } from 'pdf-lib';
-import { saveAs } from 'file-saver';
+import { bytesToPdfBlob, downloadBlob, normalizePdfFilename } from '../utils/downloadHelper';
 import {
   Upload,
   Image as ImageIcon,
@@ -70,7 +70,7 @@ export const ImageToPdf: React.FC = () => {
 
     for (let i = 0; i < fileList.length; i++) {
       const file = fileList[i];
-      if (!file.type.startsWith('image/')) {
+      if (!file.type.startsWith('image/') && !/\.(png|jpe?g|webp|svg|bmp|gif)$/i.test(file.name)) {
         continue;
       }
       try {
@@ -151,8 +151,10 @@ export const ImageToPdf: React.FC = () => {
     setStatusMessage(null);
   };
 
-  // Convert an image file + rotation to a clean PNG ArrayBuffer via Canvas
-  const processImageToBytes = async (item: ImageItem): Promise<Uint8Array> => {
+  // Convert an image file + rotation to clean JPEG/PNG bytes via Canvas
+  const processImageToBytes = async (
+    item: ImageItem
+  ): Promise<{ bytes: Uint8Array; format: 'jpg' | 'png' }> => {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
@@ -163,32 +165,50 @@ export const ImageToPdf: React.FC = () => {
           return;
         }
 
+        const natW = img.naturalWidth || item.width || 1200;
+        const natH = img.naturalHeight || item.height || 900;
+
+        // Cap dimensions to avoid exceeding mobile browser canvas memory limits
+        const MAX_DIM = 3000;
+        const downscale = Math.min(1, MAX_DIM / Math.max(natW, natH));
+        const targetW = Math.max(1, Math.round(natW * downscale));
+        const targetH = Math.max(1, Math.round(natH * downscale));
+
         const rads = (item.rotation * Math.PI) / 180;
         const isRotated90or270 = item.rotation === 90 || item.rotation === 270;
-        const drawWidth = isRotated90or270 ? img.naturalHeight : img.naturalWidth;
-        const drawHeight = isRotated90or270 ? img.naturalWidth : img.naturalHeight;
+        canvas.width = isRotated90or270 ? targetH : targetW;
+        canvas.height = isRotated90or270 ? targetW : targetH;
 
-        canvas.width = drawWidth;
-        canvas.height = drawHeight;
+        // Fill white background so transparent PNG/WEBP/SVG never render black in JPEG
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.rotate(rads);
-        ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+        ctx.drawImage(img, -targetW / 2, -targetH / 2, targetW, targetH);
 
         canvas.toBlob(
           async (blob) => {
-            if (!blob) {
-              reject(new Error('Failed to create blob from canvas'));
+            if (blob) {
+              const buf = await blob.arrayBuffer();
+              resolve({ bytes: new Uint8Array(buf), format: 'jpg' });
               return;
             }
-            const buf = await blob.arrayBuffer();
-            resolve(new Uint8Array(buf));
+            // Fallback to PNG if JPEG encoding fails
+            canvas.toBlob(async (pngBlob) => {
+              if (!pngBlob) {
+                reject(new Error('Failed to create image blob from canvas'));
+                return;
+              }
+              const buf = await pngBlob.arrayBuffer();
+              resolve({ bytes: new Uint8Array(buf), format: 'png' });
+            }, 'image/png');
           },
           'image/jpeg',
           0.92
         );
       };
-      img.onerror = () => reject(new Error('Image failed to load on canvas'));
+      img.onerror = () => reject(new Error(`Image "${item.name}" failed to load on canvas`));
       img.src = item.previewUrl;
     });
   };
@@ -208,8 +228,11 @@ export const ImageToPdf: React.FC = () => {
       const MARGIN_POINTS = margin === 'none' ? 0 : margin === 'small' ? 20 : 36;
 
       for (const item of images) {
-        const imageBytes = await processImageToBytes(item);
-        const embeddedImage = await pdfDoc.embedJpg(imageBytes);
+        const { bytes: imageBytes, format } = await processImageToBytes(item);
+        const embeddedImage =
+          format === 'png'
+            ? await pdfDoc.embedPng(imageBytes)
+            : await pdfDoc.embedJpg(imageBytes);
 
         const imgWidth = embeddedImage.width;
         const imgHeight = embeddedImage.height;
@@ -264,7 +287,7 @@ export const ImageToPdf: React.FC = () => {
         const scale = Math.min(
           maxContentWidth / imgWidth,
           maxContentHeight / imgHeight,
-          pageSize === 'fit' ? 1 : 1
+          1
         );
 
         const finalWidth = imgWidth * scale;
@@ -283,12 +306,10 @@ export const ImageToPdf: React.FC = () => {
       }
 
       const pdfBytes = await pdfDoc.save();
-      const finalBlob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const finalFileName = outputName.trim().endsWith('.pdf')
-        ? outputName.trim()
-        : `${outputName.trim()}.pdf`;
+      const finalBlob = bytesToPdfBlob(pdfBytes);
+      const finalFileName = normalizePdfFilename(outputName, 'UAP_Lab_Images_Document.pdf');
 
-      saveAs(finalBlob, finalFileName);
+      downloadBlob(finalBlob, finalFileName);
 
       setStatusMessage({
         type: 'success',
@@ -297,7 +318,7 @@ export const ImageToPdf: React.FC = () => {
         } to "${finalFileName}".`,
       });
     } catch (err: unknown) {
-      console.error(err);
+      console.error('Image to PDF conversion failed:', err);
       setStatusMessage({
         type: 'error',
         text: 'Error generating PDF from images. Please check the files and try again.',
@@ -351,7 +372,10 @@ export const ImageToPdf: React.FC = () => {
           accept="image/png,image/jpeg,image/webp,image/svg+xml,image/bmp"
           multiple
           className="hidden"
-          onChange={(e) => handleFiles(e.target.files)}
+          onChange={(e) => {
+            handleFiles(e.target.files);
+            e.target.value = '';
+          }}
         />
         <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF1D1] group-hover:scale-110 border border-[#FFE4B5] flex items-center justify-center text-[#DF301C] transition mb-3 shadow-xs">
           <Upload className="w-7 h-7" />

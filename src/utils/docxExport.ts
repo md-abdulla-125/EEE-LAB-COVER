@@ -12,38 +12,10 @@ import {
   ImageRun,
   PageBorderOffsetFrom,
 } from 'docx';
-import fileSaver from 'file-saver';
 import { CoverPageData, AssignmentCoverData, CtCoverData } from '../types';
 import { getUapLogoPngBytes } from '../components/UapLogo';
 import { UAP_ALL_DEPARTMENTS } from '../data/assignmentData';
-
-function downloadDocxBlob(blob: Blob, fileName: string): void {
-  try {
-    if (typeof (fileSaver as unknown as { saveAs?: (b: Blob, n: string) => void })?.saveAs === 'function') {
-      (fileSaver as unknown as { saveAs: (b: Blob, n: string) => void }).saveAs(blob, fileName);
-      return;
-    }
-    if (typeof fileSaver === 'function') {
-      (fileSaver as unknown as (b: Blob, n: string) => void)(blob, fileName);
-      return;
-    }
-  } catch (e) {
-    console.warn('fileSaver.saveAs invocation failed, using direct anchor fallback:', e);
-  }
-
-  // Universal browser download fallback
-  const url = window.URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.style.display = 'none';
-  anchor.href = url;
-  anchor.download = fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  setTimeout(() => {
-    document.body.removeChild(anchor);
-    window.URL.revokeObjectURL(url);
-  }, 1000);
-}
+import { downloadBlob, sanitizeFilenamePart } from './downloadHelper';
 
 export async function exportToDocx(data: CoverPageData): Promise<void> {
   // 1. Get rasterized logo bytes
@@ -454,12 +426,12 @@ export async function exportToDocx(data: CoverPageData): Promise<void> {
   });
 
   const blob = await Packer.toBlob(doc);
-  const cleanCode = (data.courseCode || 'CoverPage').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const cleanExp = (data.expNo || '01').replace(/[^a-zA-Z0-9_-]/g, '');
-  const cleanId = (data.studentId || 'Report').replace(/[^a-zA-Z0-9_-]/g, '');
+  const cleanCode = sanitizeFilenamePart(data.courseCode, 'CoverPage');
+  const cleanExp = sanitizeFilenamePart(data.expNo, '01');
+  const cleanId = sanitizeFilenamePart(data.studentId, 'Report');
   const fileName = `UAP_CoverPage_${cleanCode}_Exp${cleanExp}_${cleanId}.docx`;
 
-  downloadDocxBlob(blob, fileName);
+  downloadBlob(blob, fileName);
 }
 
 export async function exportAssignmentToDocx(data: AssignmentCoverData): Promise<void> {
@@ -839,11 +811,11 @@ export async function exportAssignmentToDocx(data: AssignmentCoverData): Promise
   });
 
   const blob = await Packer.toBlob(doc);
-  const cleanCode = (data.courseCode || 'Assignment').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const cleanId = (data.studentId || '24108116').replace(/[^a-zA-Z0-9_-]/g, '');
+  const cleanCode = sanitizeFilenamePart(data.courseCode, 'Assignment');
+  const cleanId = sanitizeFilenamePart(data.studentId, '24108116');
   const fileName = `UAP_Assignment_${cleanCode}_${cleanId}.docx`;
 
-  downloadDocxBlob(blob, fileName);
+  downloadBlob(blob, fileName);
 }
 
 export async function exportCtToDocx(data: CtCoverData): Promise<void> {
@@ -1210,9 +1182,9 @@ export async function exportCtToDocx(data: CtCoverData): Promise<void> {
   });
 
   const blob = await Packer.toBlob(doc);
-  const cleanCode = (data.courseCode || 'CT').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const cleanId = (data.studentId || '24108116').replace(/[^a-zA-Z0-9_-]/g, '');
+  const cleanCode = sanitizeFilenamePart(data.courseCode, 'CT');
+  const cleanId = sanitizeFilenamePart(data.studentId, '24108116');
   const fileName = `UAP_CT_Cover_${cleanCode}_${cleanId}.docx`;
 
-  downloadDocxBlob(blob, fileName);
+  downloadBlob(blob, fileName);
 }

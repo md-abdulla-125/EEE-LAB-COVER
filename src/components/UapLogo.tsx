@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface UapLogoProps {
   className?: string;
@@ -9,9 +9,13 @@ export const UapOfficialSvg: React.FC<{ size?: number; className?: string }> = (
   size = 110,
   className = '',
 }) => {
+  const rawId = useId();
+  const bannerArcId = `uapOfficialBannerArc-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
+      xmlnsXlink="http://www.w3.org/1999/xlink"
       viewBox="0 0 500 500"
       width={size}
       height={size}
@@ -20,7 +24,7 @@ export const UapOfficialSvg: React.FC<{ size?: number; className?: string }> = (
     >
       <defs>
         {/* Banner curved path for text: UNIVERSITY OF ASIA PACIFIC */}
-        <path id="uapOfficialBannerArc" d="M 66 340 C 130 500, 370 500, 434 340" fill="none" />
+        <path id={bannerArcId} d="M 66 340 C 130 500, 370 500, 434 340" fill="none" />
       </defs>
 
       {/* 1. RIBBON TAILS (Left & Right with fishtail / swallowtail cutouts) */}
@@ -304,7 +308,12 @@ export const UapOfficialSvg: React.FC<{ size?: number; className?: string }> = (
         fill="#ffffff"
         letterSpacing="2.2"
       >
-        <textPath href="#uapOfficialBannerArc" startOffset="50%" textAnchor="middle">
+        <textPath
+          href={`#${bannerArcId}`}
+          xlinkHref={`#${bannerArcId}`}
+          startOffset="50%"
+          textAnchor="middle"
+        >
           UNIVERSITY OF ASIA PACIFIC
         </textPath>
       </text>

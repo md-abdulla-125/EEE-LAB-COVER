@@ -1,6 +1,11 @@
 import React, { useState, useRef } from 'react';
 import { PDFDocument } from 'pdf-lib';
-import { saveAs } from 'file-saver';
+import {
+  bytesToPdfBlob,
+  downloadBlob,
+  normalizePdfFilename,
+  sanitizeFilename,
+} from '../utils/downloadHelper';
 import {
   Upload,
   Scissors,
@@ -85,7 +90,7 @@ export const PdfCutter: React.FC = () => {
   };
 
   const handleFile = async (file: File) => {
-    if (file.type !== 'application/pdf' && !file.name.endsWith('.pdf')) {
+    if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
       setStatusMessage({ type: 'error', text: 'Please select a valid PDF file.' });
       return;
     }
@@ -93,7 +98,7 @@ export const PdfCutter: React.FC = () => {
     setStatusMessage(null);
     try {
       const buffer = await file.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer);
+      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
       const count = pdf.getPageCount();
 
       const dimensions: Array<{ width: number; height: number }> = [];
@@ -230,7 +235,9 @@ export const PdfCutter: React.FC = () => {
     setStatusMessage(null);
 
     try {
-      const srcDoc = await PDFDocument.load(pdfData.arrayBuffer);
+      const srcDoc = await PDFDocument.load(pdfData.arrayBuffer.slice(0), {
+        ignoreEncryption: true,
+      });
       const newDoc = await PDFDocument.create();
 
       // Convert 1-based page numbers to 0-based indices
@@ -239,10 +246,11 @@ export const PdfCutter: React.FC = () => {
       copied.forEach((p) => newDoc.addPage(p));
 
       const pdfBytes = await newDoc.save();
-      const blob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const filename = outputName.trim().endsWith('.pdf') ? outputName.trim() : `${outputName.trim()}.pdf`;
+      const blob = bytesToPdfBlob(pdfBytes);
+      const baseName = pdfData.name.replace(/\.pdf$/i, '');
+      const filename = normalizePdfFilename(outputName, `${baseName}_cut.pdf`);
 
-      saveAs(blob, filename);
+      downloadBlob(blob, filename);
 
       setStatusMessage({
         type: 'success',
@@ -269,8 +277,10 @@ export const PdfCutter: React.FC = () => {
     setStatusMessage(null);
 
     try {
-      const srcDoc = await PDFDocument.load(pdfData.arrayBuffer);
-      const base = pdfData.name.replace(/\.pdf$/i, '');
+      const srcDoc = await PDFDocument.load(pdfData.arrayBuffer.slice(0), {
+        ignoreEncryption: true,
+      });
+      const base = sanitizeFilename(pdfData.name.replace(/\.pdf$/i, ''), 'document');
 
       for (let i = 0; i < pdfData.pageCount; i++) {
         const singleDoc = await PDFDocument.create();
@@ -278,9 +288,14 @@ export const PdfCutter: React.FC = () => {
         singleDoc.addPage(copied);
 
         const bytes = await singleDoc.save();
-        const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
+        const blob = bytesToPdfBlob(bytes);
         const name = `${base}_page_${i + 1}.pdf`;
-        saveAs(blob, name);
+        downloadBlob(blob, name);
+
+        // Stagger consecutive downloads so browsers do not throttle/block pages 2+
+        if (i < pdfData.pageCount - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 300));
+        }
       }
 
       setStatusMessage({
@@ -344,6 +359,7 @@ export const PdfCutter: React.FC = () => {
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
+              e.target.value = '';
               if (file) handleFile(file);
             }}
           />
