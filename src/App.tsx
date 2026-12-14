@@ -1016,8 +1016,8 @@ export default function App() {
           <ReadyMadeExperiments onGetLabCoverPdf={handleGetLabCoverForExp} />
         )}
 
-        {/* Ready-Made Experiments Quick Download Library in main workspace */}
-        {activeSection !== 'experiments' && (
+        {/* Ready-Made Experiments Quick Download Library on Cover Pages (1–3) */}
+        {(activeSection === 'assignment' || activeSection === 'cover' || activeSection === 'ctcover') && (
           <ReadyMadeExperiments
             compact
             onGetLabCoverPdf={handleGetLabCoverForExp}
