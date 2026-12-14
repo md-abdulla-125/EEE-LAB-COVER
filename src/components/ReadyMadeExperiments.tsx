@@ -117,7 +117,7 @@ export const ReadyMadeExperiments: React.FC<ReadyMadeExperimentsProps> = ({
             <h2 className="text-base font-bold text-slate-900">
               {compact
                 ? 'Ready-Made EEE 102 Experiment Reports (Exp 02 – Exp 10)'
-                : '8. Ready-Made EEE 102 Lab Experiments (PDF & DOC)'}
+                : '3. Ready-Made EEE 102 Lab Experiments (PDF & DOC)'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Download complete ready-made lab reports for Experiments 02–10 in crisp PDF or editable Microsoft Word (.docx) format.

@@ -103,7 +103,7 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#FFE4B5]/60">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-[#DF301C] animate-pulse"></span>
-          <span className="text-sm font-bold text-slate-800">3. CT Cover</span>
+          <span className="text-sm font-bold text-slate-800">4. CT Cover</span>
           <span className="text-xs text-slate-500 font-medium">• Class Test</span>
         </div>
 

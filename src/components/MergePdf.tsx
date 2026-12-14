@@ -186,7 +186,7 @@ export const MergePdf: React.FC<MergePdfProps> = ({ onGetCoverPagePdf }) => {
             <Files className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">5. Merge PDF Files into One Report</h2>
+            <h2 className="text-base font-bold text-slate-900">6. Merge PDF Files into One Report</h2>
             <p className="text-xs text-slate-500">
               Combine your generated cover page with your experiment report sheets into a single ready-to-submit PDF.
             </p>

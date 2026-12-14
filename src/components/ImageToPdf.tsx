@@ -345,7 +345,7 @@ export const ImageToPdf: React.FC = () => {
             </div>
             <div>
               <h2 className="text-lg font-bold text-slate-800">
-                6. Image to PDF Converter
+                7. Image to PDF Converter
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Convert circuit diagrams, lab photos, waveform screenshots, and figures into a single lab PDF document.
