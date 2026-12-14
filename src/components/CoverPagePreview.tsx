@@ -156,14 +156,14 @@ export const CoverPagePreview = forwardRef<HTMLDivElement, CoverPagePreviewProps
                     <span className="w-24 font-bold uppercase inline-block shrink-0">NAME</span>
                     <span className="w-5 font-bold text-center shrink-0">:</span>
                     <span className="font-semibold uppercase flex-1 break-words leading-tight">
-                      {data.studentName || 'STUDENT NAME'}
+                      {data.studentName || ''}
                     </span>
                   </div>
 
                   <div className="flex items-baseline">
                     <span className="w-24 font-bold uppercase inline-block shrink-0">STUDENT ID</span>
                     <span className="w-5 font-bold text-center shrink-0">:</span>
-                    <span className="font-normal font-mono text-[14px] flex-1">{data.studentId || '25201125'}</span>
+                    <span className="font-normal font-mono text-[14px] flex-1">{data.studentId || ''}</span>
                   </div>
 
                   <div className="flex items-baseline">
@@ -175,13 +175,13 @@ export const CoverPagePreview = forwardRef<HTMLDivElement, CoverPagePreviewProps
                   <div className="flex items-baseline">
                     <span className="w-24 font-bold uppercase inline-block shrink-0">SECTION</span>
                     <span className="w-5 font-bold text-center shrink-0">:</span>
-                    <span className="font-normal flex-1">{data.section || 'A'}</span>
+                    <span className="font-normal flex-1">{data.section || ''}</span>
                   </div>
 
                   <div className="flex items-baseline">
                     <span className="w-24 font-bold uppercase inline-block shrink-0">GROUP</span>
                     <span className="w-5 font-bold text-center shrink-0">:</span>
-                    <span className="font-normal flex-1">{data.group || 'A1'}</span>
+                    <span className="font-normal flex-1">{data.group || ''}</span>
                   </div>
                 </div>
 

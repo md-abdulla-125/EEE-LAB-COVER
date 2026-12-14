@@ -9,6 +9,7 @@ import {
   Building,
   CheckCircle2,
   FileEdit,
+  ChevronDown,
 } from 'lucide-react';
 import { CoverPageData } from '../types';
 import {
@@ -16,6 +17,7 @@ import {
   PRESET_EXPERIMENTS,
   PRESET_INSTRUCTORS,
 } from '../data/defaultData';
+import { UAP_ALL_DEPARTMENTS } from '../data/assignmentData';
 
 interface EditorFormProps {
   data: CoverPageData;
@@ -67,6 +69,24 @@ export const EditorForm: React.FC<EditorFormProps> = ({
     onChange({ ...DEFAULT_COVER_DATA });
   };
 
+  const currentDeptMatch = UAP_ALL_DEPARTMENTS.find(
+    (d) =>
+      `DEPARTMENT OF ${d.shortCode.toUpperCase()}` === (data.department || '').trim().toUpperCase() ||
+      d.fullDeptName.toUpperCase() === (data.department || '').trim().toUpperCase() ||
+      d.shortCode.toUpperCase() === (data.department || '').trim().toUpperCase() ||
+      d.name.toUpperCase() === (data.department || '').trim().toUpperCase()
+  );
+  const selectedDeptValue = currentDeptMatch ? currentDeptMatch.shortCode : '';
+
+  const handleDepartmentChange = (shortCode: string) => {
+    const dept = UAP_ALL_DEPARTMENTS.find((d) => d.shortCode === shortCode);
+    if (!dept) return;
+    onChange({
+      ...data,
+      department: `DEPARTMENT OF ${dept.shortCode.toUpperCase()}`,
+    });
+  };
+
   const setTodayForSubmission = () => {
     const now = new Date();
     const formatted = now.toLocaleDateString('en-GB', {
@@ -95,7 +115,7 @@ export const EditorForm: React.FC<EditorFormProps> = ({
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <FileEdit className="w-5 h-5 text-[#DF301C]" />
-              5. EEE Lab Cover -102
+              2. EEE Lab Cover -102
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Fill in fields or choose one of the 10 experiments below.
@@ -144,7 +164,7 @@ export const EditorForm: React.FC<EditorFormProps> = ({
               id="student-name-input"
               value={data.studentName}
               onChange={(e) => updateField('studentName', e.target.value)}
-              placeholder="e.g. MD. TARIQUL ISLAM"
+              placeholder="Enter your full name"
               className="w-full px-3.5 py-2.5 text-[16px] sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition min-h-[44px] text-slate-800"
             />
           </div>
@@ -158,7 +178,7 @@ export const EditorForm: React.FC<EditorFormProps> = ({
               id="student-id-input"
               value={data.studentId}
               onChange={(e) => updateField('studentId', e.target.value)}
-              placeholder="e.g. 25201125"
+              placeholder="Enter student ID"
               className="w-full px-3.5 py-2.5 text-[16px] sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition min-h-[44px] text-slate-800 font-mono"
             />
           </div>
@@ -411,6 +431,31 @@ export const EditorForm: React.FC<EditorFormProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Department
+            </label>
+            <div className="relative">
+              <select
+                value={selectedDeptValue}
+                onChange={(e) => handleDepartmentChange(e.target.value)}
+                className="w-full appearance-none px-3.5 py-2.5 pr-10 bg-white border border-slate-200 rounded-xl text-[16px] sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition cursor-pointer min-h-[44px]"
+              >
+                <option value="" disabled>
+                  Select Department
+                </option>
+                {UAP_ALL_DEPARTMENTS.map((dept) => (
+                  <option key={dept.id} value={dept.shortCode}>
+                    {dept.name}
+                  </option>
+                ))}
+              </select>
+              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                <ChevronDown className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Department Header</label>
             <input

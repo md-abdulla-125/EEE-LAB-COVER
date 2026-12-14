@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Scissors,
   BookOpen,
+  BookMarked,
   Menu,
   X,
 } from 'lucide-react';
@@ -32,6 +33,8 @@ import { AddPageNumberPdf } from './components/AddPageNumberPdf';
 import { MergePdf } from './components/MergePdf';
 import { ImageToPdf } from './components/ImageToPdf';
 import { PdfCutter } from './components/PdfCutter';
+import { ReadyMadeExperiments } from './components/ReadyMadeExperiments';
+import { ReadyMadeExperiment } from './data/readyMadeExperiments';
 import { CookieConsent } from './components/CookieConsent';
 
 export default function App() {
@@ -47,6 +50,12 @@ export default function App() {
         if (parsed.assignmentTopic === 'Final Project Report') {
           parsed.assignmentTopic = 'Assignment Name';
         }
+        if (parsed.studentName === 'Md. Abdullah Sarkar Shihab') {
+          parsed.studentName = '';
+        }
+        if (parsed.studentId === '24108116') {
+          parsed.studentId = '';
+        }
         return { ...DEFAULT_ASSIGNMENT_DATA, ...parsed };
       }
     } catch {
@@ -60,7 +69,14 @@ export default function App() {
     try {
       const saved = localStorage.getItem('uap_eee102_cover_data');
       if (saved) {
-        return { ...DEFAULT_COVER_DATA, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        if (parsed.studentName === 'MD. TANVIR AHMED') {
+          parsed.studentName = '';
+        }
+        if (parsed.studentId === '25201125') {
+          parsed.studentId = '';
+        }
+        return { ...DEFAULT_COVER_DATA, ...parsed };
       }
     } catch {
       // ignore
@@ -73,7 +89,17 @@ export default function App() {
     try {
       const saved = localStorage.getItem('uap_ct_cover_data');
       if (saved) {
-        return { ...DEFAULT_CT_DATA, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        if (parsed.studentName === 'Md. Abdullah Sarkar Shihab') {
+          parsed.studentName = '';
+        }
+        if (parsed.studentId === '24108116') {
+          parsed.studentId = '';
+        }
+        if (parsed.instructorDesignation === 'Lectur') {
+          parsed.instructorDesignation = '';
+        }
+        return { ...DEFAULT_CT_DATA, ...parsed };
       }
     } catch {
       // ignore
@@ -81,7 +107,7 @@ export default function App() {
     return DEFAULT_CT_DATA;
   });
 
-  const [activeSection, setActiveSection] = useState<'assignment' | 'pagenum' | 'merge' | 'imagetopdf' | 'cover' | 'cutter' | 'ctcover'>('assignment');
+  const [activeSection, setActiveSection] = useState<'assignment' | 'pagenum' | 'merge' | 'imagetopdf' | 'cover' | 'cutter' | 'ctcover' | 'experiments'>('assignment');
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(() => {
@@ -131,6 +157,15 @@ export default function App() {
       return await generateCoverPdfBlob('ctcover', ctData);
     }
     return await generateCoverPdfBlob('assignment', assignmentData);
+  };
+
+  const handleGetLabCoverForExp = async (exp: ReadyMadeExperiment): Promise<Blob | null> => {
+    return await generateCoverPdfBlob('cover', {
+      ...data,
+      courseCode: exp.courseCode || data.courseCode,
+      expNo: exp.expNo,
+      expName: exp.title,
+    });
   };
 
   // Auto-save student persistent fields for Assignment, Lab, and CT Cover
@@ -293,18 +328,11 @@ export default function App() {
       >
         {/* Drawer Header */}
         <div className="bg-[#DF301C] p-4 text-white flex items-center justify-between border-b border-[#C72412] shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="bg-white p-1 rounded-xl shadow-xs shrink-0 overflow-hidden w-9 h-9 flex items-center justify-center">
-              <img
-                src="/psyduck-icon.jpg"
-                alt="UAP Icon"
-                className="w-full h-full object-contain rounded-lg"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <div>
-              <span className="font-extrabold text-sm tracking-wide text-white block">
-                UAP-25201125
+          <div className="flex items-center">
+            <div className="bg-white px-3 py-1.5 rounded-xl shadow-xs shrink-0 flex items-center justify-center">
+              <span className="font-black text-base tracking-tight leading-none select-none">
+                <span className="text-black">UNI</span>
+                <span className="text-[#3B82F6]">FILES</span>
               </span>
             </div>
           </div>
@@ -346,70 +374,7 @@ export default function App() {
             </div>
           </button>
 
-          {/* 2. Add Page Num */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveSection('pagenum');
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
-              activeSection === 'pagenum'
-                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
-                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
-            }`}
-          >
-            <div className={`p-2 rounded-lg ${activeSection === 'pagenum' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
-              <Hash className="w-4 h-4" />
-            </div>
-            <div className="flex-1">
-              <div className="font-bold text-xs">2. Add Page Num</div>
-            </div>
-          </button>
-
-          {/* 3. Merge PDF */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveSection('merge');
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
-              activeSection === 'merge'
-                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
-                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
-            }`}
-          >
-            <div className={`p-2 rounded-lg ${activeSection === 'merge' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
-              <Files className="w-4 h-4" />
-            </div>
-            <div className="flex-1">
-              <div className="font-bold text-xs">3. Merge PDF</div>
-            </div>
-          </button>
-
-          {/* 4. Image to PDF */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveSection('imagetopdf');
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
-              activeSection === 'imagetopdf'
-                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
-                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
-            }`}
-          >
-            <div className={`p-2 rounded-lg ${activeSection === 'imagetopdf' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
-              <ImageIcon className="w-4 h-4" />
-            </div>
-            <div className="flex-1">
-              <div className="font-bold text-xs">4. Image to PDF</div>
-            </div>
-          </button>
-
-          {/* 5. EEE Lab Cover -102 */}
+          {/* 2. EEE Lab Cover -102 */}
           <button
             type="button"
             onClick={() => {
@@ -426,32 +391,11 @@ export default function App() {
               <FileText className="w-4 h-4" />
             </div>
             <div className="flex-1">
-              <div className="font-bold text-xs">5. EEE Lab Cover -102</div>
+              <div className="font-bold text-xs">2. EEE Lab Cover -102</div>
             </div>
           </button>
 
-          {/* 6. PDF Cutter */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveSection('cutter');
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
-              activeSection === 'cutter'
-                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
-                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
-            }`}
-          >
-            <div className={`p-2 rounded-lg ${activeSection === 'cutter' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
-              <Scissors className="w-4 h-4" />
-            </div>
-            <div className="flex-1">
-              <div className="font-bold text-xs">6. PDF Cutter</div>
-            </div>
-          </button>
-
-          {/* 7. CT Cover */}
+          {/* 3. CT Cover */}
           <button
             type="button"
             onClick={() => {
@@ -468,7 +412,112 @@ export default function App() {
               <FileText className="w-4 h-4" />
             </div>
             <div className="flex-1">
-              <div className="font-bold text-xs">7. CT Cover</div>
+              <div className="font-bold text-xs">3. CT Cover</div>
+            </div>
+          </button>
+
+          {/* 4. Add Page Num */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('pagenum');
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
+              activeSection === 'pagenum'
+                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
+                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
+            }`}
+          >
+            <div className={`p-2 rounded-lg ${activeSection === 'pagenum' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <Hash className="w-4 h-4" />
+            </div>
+            <div className="flex-1">
+              <div className="font-bold text-xs">4. Add Page Num</div>
+            </div>
+          </button>
+
+          {/* 5. Merge PDF */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('merge');
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
+              activeSection === 'merge'
+                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
+                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
+            }`}
+          >
+            <div className={`p-2 rounded-lg ${activeSection === 'merge' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <Files className="w-4 h-4" />
+            </div>
+            <div className="flex-1">
+              <div className="font-bold text-xs">5. Merge PDF</div>
+            </div>
+          </button>
+
+          {/* 6. Image to PDF */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('imagetopdf');
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
+              activeSection === 'imagetopdf'
+                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
+                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
+            }`}
+          >
+            <div className={`p-2 rounded-lg ${activeSection === 'imagetopdf' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <ImageIcon className="w-4 h-4" />
+            </div>
+            <div className="flex-1">
+              <div className="font-bold text-xs">6. Image to PDF</div>
+            </div>
+          </button>
+
+          {/* 7. PDF Cutter */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('cutter');
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
+              activeSection === 'cutter'
+                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
+                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
+            }`}
+          >
+            <div className={`p-2 rounded-lg ${activeSection === 'cutter' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <Scissors className="w-4 h-4" />
+            </div>
+            <div className="flex-1">
+              <div className="font-bold text-xs">7. PDF Cutter</div>
+            </div>
+          </button>
+
+          {/* 8. Ready Exp */}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection('experiments');
+              setIsMobileMenuOpen(false);
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition text-left min-h-[48px] ${
+              activeSection === 'experiments'
+                ? 'bg-[#FFF1D1] text-[#DF301C] shadow-xs border-l-4 border-[#00B7CD]'
+                : 'text-slate-700 hover:bg-[#FAF7EE] hover:text-[#DF301C] border-l-4 border-transparent'
+            }`}
+          >
+            <div className={`p-2 rounded-lg ${activeSection === 'experiments' ? 'bg-[#DF301C] text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <BookMarked className="w-4 h-4" />
+            </div>
+            <div className="flex-1">
+              <div className="font-bold text-xs">8. Ready Exp</div>
             </div>
           </button>
 
@@ -499,18 +548,10 @@ export default function App() {
               <Menu className="w-5 h-5 text-white" />
             </button>
 
-            <div className="bg-white p-1 rounded-xl shadow-xs shrink-0 overflow-hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center">
-              <img
-                src="/psyduck-icon.jpg"
-                alt="UAP Icon"
-                className="w-full h-full object-contain rounded-lg"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-
-            <div>
-              <span className="font-black text-sm sm:text-base md:text-lg tracking-wide text-white block leading-tight">
-                UAP-25201125
+            <div className="shrink-0 flex items-center justify-center">
+              <span className="font-black text-base sm:text-lg tracking-tight leading-none select-none">
+                <span className="text-black">UNI</span>
+                <span className="text-[#3B82F6]">FILES</span>
               </span>
             </div>
           </div>
@@ -525,98 +566,112 @@ export default function App() {
               type="button"
               id="section-nav-assignment"
               onClick={() => setActiveSection('assignment')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[36px] ${
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
                 activeSection === 'assignment'
                   ? 'bg-[#00B7CD] text-white shadow-xs'
                   : 'text-white/90 hover:bg-white/15 hover:text-white'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <BookOpen className="w-3.5 h-3.5 shrink-0" />
               <span>1. Assignment Cover</span>
-            </button>
-
-            <button
-              type="button"
-              id="section-nav-pagenum"
-              onClick={() => setActiveSection('pagenum')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[36px] ${
-                activeSection === 'pagenum'
-                  ? 'bg-[#00B7CD] text-white shadow-xs'
-                  : 'text-white/90 hover:bg-white/15 hover:text-white'
-              }`}
-            >
-              <Hash className="w-3.5 h-3.5" />
-              <span>2. Add Page Num</span>
-            </button>
-
-            <button
-              type="button"
-              id="section-nav-merge"
-              onClick={() => setActiveSection('merge')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[36px] ${
-                activeSection === 'merge'
-                  ? 'bg-[#00B7CD] text-white shadow-xs'
-                  : 'text-white/90 hover:bg-white/15 hover:text-white'
-              }`}
-            >
-              <Files className="w-3.5 h-3.5" />
-              <span>3. Merge PDF</span>
-            </button>
-
-            <button
-              type="button"
-              id="section-nav-imagetopdf"
-              onClick={() => setActiveSection('imagetopdf')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[36px] ${
-                activeSection === 'imagetopdf'
-                  ? 'bg-[#00B7CD] text-white shadow-xs'
-                  : 'text-white/90 hover:bg-white/15 hover:text-white'
-              }`}
-            >
-              <ImageIcon className="w-3.5 h-3.5" />
-              <span>4. Image to PDF</span>
             </button>
 
             <button
               type="button"
               id="section-nav-cover"
               onClick={() => setActiveSection('cover')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[36px] ${
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
                 activeSection === 'cover'
                   ? 'bg-[#00B7CD] text-white shadow-xs'
                   : 'text-white/90 hover:bg-white/15 hover:text-white'
               }`}
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>5. EEE Lab Cover -102</span>
-            </button>
-
-            <button
-              type="button"
-              id="section-nav-cutter"
-              onClick={() => setActiveSection('cutter')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[36px] ${
-                activeSection === 'cutter'
-                  ? 'bg-[#00B7CD] text-white shadow-xs'
-                  : 'text-white/90 hover:bg-white/15 hover:text-white'
-              }`}
-            >
-              <Scissors className="w-3.5 h-3.5" />
-              <span>6. PDF Cutter</span>
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>2. EEE Lab Cover -102</span>
             </button>
 
             <button
               type="button"
               id="section-nav-ctcover"
               onClick={() => setActiveSection('ctcover')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition min-h-[36px] ${
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
                 activeSection === 'ctcover'
                   ? 'bg-[#00B7CD] text-white shadow-xs'
                   : 'text-white/90 hover:bg-white/15 hover:text-white'
               }`}
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>7. CT Cover</span>
+              <FileText className="w-3.5 h-3.5 shrink-0" />
+              <span>3. CT Cover</span>
+            </button>
+
+            <button
+              type="button"
+              id="section-nav-pagenum"
+              onClick={() => setActiveSection('pagenum')}
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
+                activeSection === 'pagenum'
+                  ? 'bg-[#00B7CD] text-white shadow-xs'
+                  : 'text-white/90 hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <Hash className="w-3.5 h-3.5 shrink-0" />
+              <span>4. Add Page Num</span>
+            </button>
+
+            <button
+              type="button"
+              id="section-nav-merge"
+              onClick={() => setActiveSection('merge')}
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
+                activeSection === 'merge'
+                  ? 'bg-[#00B7CD] text-white shadow-xs'
+                  : 'text-white/90 hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <Files className="w-3.5 h-3.5 shrink-0" />
+              <span>5. Merge PDF</span>
+            </button>
+
+            <button
+              type="button"
+              id="section-nav-imagetopdf"
+              onClick={() => setActiveSection('imagetopdf')}
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
+                activeSection === 'imagetopdf'
+                  ? 'bg-[#00B7CD] text-white shadow-xs'
+                  : 'text-white/90 hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>6. Image to PDF</span>
+            </button>
+
+            <button
+              type="button"
+              id="section-nav-cutter"
+              onClick={() => setActiveSection('cutter')}
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
+                activeSection === 'cutter'
+                  ? 'bg-[#00B7CD] text-white shadow-xs'
+                  : 'text-white/90 hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <Scissors className="w-3.5 h-3.5 shrink-0" />
+              <span>7. PDF Cutter</span>
+            </button>
+
+            <button
+              type="button"
+              id="section-nav-experiments"
+              onClick={() => setActiveSection('experiments')}
+              className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-[11px] xl:text-xs font-bold whitespace-nowrap transition min-h-[36px] ${
+                activeSection === 'experiments'
+                  ? 'bg-[#00B7CD] text-white shadow-xs'
+                  : 'text-white/90 hover:bg-white/15 hover:text-white'
+              }`}
+            >
+              <BookMarked className="w-3.5 h-3.5 shrink-0" />
+              <span>8. Ready Exp</span>
             </button>
           </nav>
 
@@ -954,6 +1009,23 @@ export default function App() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* 8. Ready-Made Experiments Section */}
+        {activeSection === 'experiments' && (
+          <ReadyMadeExperiments onGetLabCoverPdf={handleGetLabCoverForExp} />
+        )}
+
+        {/* Ready-Made Experiments Quick Download Library in main workspace */}
+        {activeSection !== 'experiments' && (
+          <ReadyMadeExperiments
+            compact
+            onGetLabCoverPdf={handleGetLabCoverForExp}
+            onOpenFullSection={() => {
+              setActiveSection('experiments');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
         )}
       </main>
 

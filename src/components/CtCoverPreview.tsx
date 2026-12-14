@@ -26,9 +26,9 @@ export const CtCoverPreview = forwardRef<HTMLDivElement, CtCoverPreviewProps>(
     const courseCode = data.courseCode || 'CSE 201';
     const courseTitle = data.courseTitle || 'Data Structures and Algorithms';
     const ctNumber = data.ctNumber || 'Class Test - 01';
-    const studentName = data.studentName || 'Your Name';
-    const studentId = data.studentId || '24108116';
-    const section = data.section || 'A';
+    const studentName = data.studentName || '';
+    const studentId = data.studentId || '';
+    const section = data.section || '';
     const semester = data.semester || 'Spring 2026';
     const displayDate = data.date || '25 October 2026';
 

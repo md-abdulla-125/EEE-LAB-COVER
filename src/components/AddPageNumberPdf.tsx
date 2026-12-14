@@ -184,7 +184,7 @@ export const AddPageNumberPdf: React.FC = () => {
             <Hash className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">2. Add Page Numbers to PDF</h2>
+            <h2 className="text-base font-bold text-slate-900">4. Add Page Numbers to PDF</h2>
             <p className="text-xs text-slate-500">
               Easily stamp clean page numbering onto your lab report sheets before final submission.
             </p>

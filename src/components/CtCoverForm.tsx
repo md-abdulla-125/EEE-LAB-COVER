@@ -7,6 +7,7 @@ import {
   BookOpen,
   GraduationCap,
   Building2,
+  ChevronDown,
 } from 'lucide-react';
 import { CtCoverData } from '../types';
 import { DEFAULT_CT_DATA } from '../data/ctData';
@@ -21,6 +22,16 @@ interface CtCoverFormProps {
   isExportingDocx: boolean;
   isExportingPdf: boolean;
 }
+
+const DESIGNATION_OPTIONS = [
+  'Lecturer',
+  'Senior Lecturer',
+  'Assistant Professor',
+  'Associate Professor',
+  'Professor',
+  'Adjunct Lecturer',
+  'Visiting Lecturer',
+];
 
 export const CtCoverForm: React.FC<CtCoverFormProps> = ({
   data,
@@ -60,13 +71,39 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
     });
   };
 
+  const currentDeptMatch = UAP_ALL_DEPARTMENTS.find(
+    (d) =>
+      d.fullDeptName.toUpperCase() === (data.department || '').trim().toUpperCase() ||
+      d.shortCode.toUpperCase() === (data.department || '').trim().toUpperCase() ||
+      `DEPARTMENT OF ${d.shortCode.toUpperCase()}` === (data.department || '').trim().toUpperCase() ||
+      d.name.toUpperCase() === (data.department || '').trim().toUpperCase()
+  );
+  const selectedDeptValue = currentDeptMatch ? currentDeptMatch.shortCode : '';
+
+  const currentInstructorDeptMatch = UAP_ALL_DEPARTMENTS.find(
+    (d) =>
+      `DEPARTMENT OF ${d.shortCode.toUpperCase()}` === (data.instructorDepartment || '').trim().toUpperCase() ||
+      d.fullDeptName.toUpperCase() === (data.instructorDepartment || '').trim().toUpperCase() ||
+      d.shortCode.toUpperCase() === (data.instructorDepartment || '').trim().toUpperCase() ||
+      d.name.toUpperCase() === (data.instructorDepartment || '').trim().toUpperCase()
+  );
+  const selectedInstructorDeptValue = currentInstructorDeptMatch
+    ? `Department of ${currentInstructorDeptMatch.shortCode}`
+    : data.instructorDepartment || '';
+
+  const handleDepartmentChange = (shortCode: string) => {
+    const dept = UAP_ALL_DEPARTMENTS.find((d) => d.shortCode === shortCode);
+    if (!dept) return;
+    handleDepartmentPreset(dept.fullDeptName, dept.shortCode);
+  };
+
   return (
     <div className="bg-white rounded-2xl border border-[#FFE4B5] shadow-xs p-5 space-y-5">
       {/* Header and Download Action Row */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#FFE4B5]/60">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-[#DF301C] animate-pulse"></span>
-          <span className="text-sm font-bold text-slate-800">7. CT Cover</span>
+          <span className="text-sm font-bold text-slate-800">3. CT Cover</span>
           <span className="text-xs text-slate-500 font-medium">• Class Test</span>
         </div>
 
@@ -106,6 +143,31 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
 
         <div className="space-y-3">
           <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Department
+            </label>
+            <div className="relative">
+              <select
+                value={selectedDeptValue}
+                onChange={(e) => handleDepartmentChange(e.target.value)}
+                className="w-full appearance-none px-3.5 py-2.5 pr-10 bg-white border border-slate-200 rounded-xl text-[16px] sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition cursor-pointer min-h-[44px]"
+              >
+                <option value="" disabled>
+                  Select Department
+                </option>
+                {UAP_ALL_DEPARTMENTS.map((dept) => (
+                  <option key={dept.id} value={dept.shortCode}>
+                    {dept.name}
+                  </option>
+                ))}
+              </select>
+              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                <ChevronDown className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+
+          <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Department Name
             </label>
@@ -124,7 +186,7 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
               <button
                 key={dept.id}
                 type="button"
-                onClick={() => handleDepartmentPreset(dept.name, dept.shortCode)}
+                onClick={() => handleDepartmentPreset(dept.fullDeptName, dept.shortCode)}
                 className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 hover:bg-[#FFF1D1] hover:text-[#DF301C] text-slate-700 font-medium transition"
               >
                 {dept.shortCode}
@@ -153,7 +215,7 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
               type="text"
               value={data.studentName}
               onChange={(e) => updateField('studentName', e.target.value)}
-              placeholder="Md. Abdullah Sarkar Shihab"
+              placeholder="Enter your full name"
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00B7CD] font-semibold text-slate-900"
             />
           </div>
@@ -167,7 +229,7 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
               type="text"
               value={data.studentId}
               onChange={(e) => updateField('studentId', e.target.value)}
-              placeholder="24108116"
+              placeholder="Enter registration number"
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00B7CD] font-mono font-bold text-slate-900"
             />
           </div>
@@ -181,7 +243,7 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
               type="text"
               value={data.section}
               onChange={(e) => updateField('section', e.target.value)}
-              placeholder="A"
+              placeholder="Enter section (e.g. A)"
               className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00B7CD] font-semibold text-slate-800"
             />
           </div>
@@ -307,53 +369,63 @@ export const CtCoverForm: React.FC<CtCoverFormProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Designation */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Designation
               </label>
-              <input
-                type="text"
-                value={data.instructorDesignation || ''}
-                onChange={(e) => updateField('instructorDesignation', e.target.value)}
-                placeholder="e.g. Lecturer"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00B7CD] font-medium text-slate-800 mb-1.5"
-              />
-              <div className="flex flex-wrap gap-1">
-                {['Lecturer', 'Asst. Professor', 'Assoc. Professor', 'Professor'].map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    onClick={() => updateField('instructorDesignation', d)}
-                    className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-[#FFF1D1] hover:text-[#DF301C] text-slate-600 font-medium transition"
-                  >
-                    {d}
-                  </button>
-                ))}
+              <div className="relative">
+                <select
+                  value={
+                    data.instructorDesignation &&
+                    DESIGNATION_OPTIONS.includes(data.instructorDesignation)
+                      ? data.instructorDesignation
+                      : ''
+                  }
+                  onChange={(e) => updateField('instructorDesignation', e.target.value)}
+                  className="w-full appearance-none px-3.5 py-2.5 pr-10 bg-white border border-slate-200 rounded-xl text-[16px] sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition cursor-pointer min-h-[44px]"
+                >
+                  <option value="" disabled>
+                    Select Designation
+                  </option>
+                  {DESIGNATION_OPTIONS.map((designation) => (
+                    <option key={designation} value={designation}>
+                      {designation}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                  <ChevronDown className="w-4 h-4" />
+                </div>
               </div>
             </div>
 
             {/* Department */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Department
               </label>
-              <input
-                type="text"
-                value={data.instructorDepartment || ''}
-                onChange={(e) => updateField('instructorDepartment', e.target.value)}
-                placeholder="e.g. Department of CSE"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00B7CD] font-medium text-slate-800 mb-1.5"
-              />
-              <div className="flex flex-wrap gap-1">
-                {['Department of CSE', 'Department of EEE', 'Department of CE', 'Department of Pharmacy'].map((dept) => (
-                  <button
-                    key={dept}
-                    type="button"
-                    onClick={() => updateField('instructorDepartment', dept)}
-                    className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-[#FFF1D1] hover:text-[#DF301C] text-slate-600 font-medium transition"
-                  >
-                    {dept.replace('Department of ', '')}
-                  </button>
-                ))}
+              <div className="relative">
+                <select
+                  value={selectedInstructorDeptValue}
+                  onChange={(e) => updateField('instructorDepartment', e.target.value)}
+                  className="w-full appearance-none px-3.5 py-2.5 pr-10 bg-white border border-slate-200 rounded-xl text-[16px] sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition cursor-pointer min-h-[44px]"
+                >
+                  <option value="" disabled>
+                    Select Department
+                  </option>
+                  {!currentInstructorDeptMatch && data.instructorDepartment && (
+                    <option value={data.instructorDepartment}>
+                      {data.instructorDepartment}
+                    </option>
+                  )}
+                  {UAP_ALL_DEPARTMENTS.map((dept) => (
+                    <option key={dept.id} value={`Department of ${dept.shortCode}`}>
+                      {dept.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                  <ChevronDown className="w-4 h-4" />
+                </div>
               </div>
             </div>
           </div>

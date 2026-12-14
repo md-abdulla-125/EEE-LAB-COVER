@@ -390,9 +390,9 @@ function buildAssignmentSpec(data: AssignmentCoverData): VectorCoverSpec {
       { label: 'DATE OF SUBMISSION', value: displayDate, boldValue: false },
     ],
     studentRows: [
-      { label: 'NAME', value: data.studentName || 'Md. Abdullah Sarkar Shihab', boldValue: true },
-      { label: 'REG. NO.', value: data.studentId || '24108116', boldValue: false },
-      { label: 'SECTION', value: data.section || 'C', boldValue: false },
+      { label: 'NAME', value: data.studentName || '', boldValue: true },
+      { label: 'REG. NO.', value: data.studentId || '', boldValue: false },
+      { label: 'SECTION', value: data.section || '', boldValue: false },
     ],
     instructorName: (data.instructorName || 'Lecturer Name').toUpperCase(),
     instructorDesignation: data.instructorDesignation || 'Associate Professor',
@@ -419,11 +419,11 @@ function buildLabCoverSpec(data: CoverPageData): VectorCoverSpec {
       { label: 'DATE OF SUBMISSION', value: data.submissionDate || '22 February, 2026', boldValue: false },
     ],
     studentRows: [
-      { label: 'NAME', value: (data.studentName || 'STUDENT NAME').toUpperCase(), boldValue: true },
-      { label: 'STUDENT ID', value: data.studentId || '25201125', boldValue: false },
+      { label: 'NAME', value: (data.studentName || '').toUpperCase(), boldValue: true },
+      { label: 'STUDENT ID', value: data.studentId || '', boldValue: false },
       { label: 'SEMESTER', value: data.semester || '1st Year 2nd Semester', boldValue: false },
-      { label: 'SECTION', value: data.section || 'A', boldValue: false },
-      { label: 'GROUP', value: data.group || 'A1', boldValue: false },
+      { label: 'SECTION', value: data.section || '', boldValue: false },
+      { label: 'GROUP', value: data.group || '', boldValue: false },
     ],
     instructorName: (data.instructorName || 'M. ABDULLAH AL-AMIN').toUpperCase(),
     instructorDesignation: (data.instructorDesignation || 'ASSISTANT PROFESSOR').toUpperCase(),
@@ -446,13 +446,13 @@ function buildCtCoverSpec(data: CtCoverData): VectorCoverSpec {
       { label: 'COURSE TITLE', value: courseTitle, boldValue: true },
       { label: 'COURSE CODE', value: courseCode, boldValue: true },
       { label: 'CLASS TEST NO.', value: ctNumber, boldValue: true },
-      { label: 'SECTION', value: data.section || 'A', boldValue: true },
+      { label: 'SECTION', value: data.section || '', boldValue: true },
       { label: 'DATE OF CT', value: data.date || '25 October 2026', boldValue: false },
     ],
     studentRows: [
-      { label: 'NAME', value: data.studentName || 'Your Name', boldValue: true },
-      { label: 'REG. NO.', value: data.studentId || '24108116', boldValue: false },
-      { label: 'SECTION', value: data.section || 'A', boldValue: false },
+      { label: 'NAME', value: data.studentName || '', boldValue: true },
+      { label: 'REG. NO.', value: data.studentId || '', boldValue: false },
+      { label: 'SECTION', value: data.section || '', boldValue: false },
     ],
     instructorName: data.instructorName || 'Lecturer Name',
     instructorDesignation: data.instructorDesignation || 'Lecturer',
@@ -463,7 +463,7 @@ function buildCtCoverSpec(data: CtCoverData): VectorCoverSpec {
 export async function exportAssignmentToPdf(data: AssignmentCoverData): Promise<void> {
   const pdf = await buildVectorCoverPdf(buildAssignmentSpec(data));
   const sanitizedCode = sanitizeFilenamePart(data.courseCode, 'Assignment');
-  const sanitizedId = sanitizeFilenamePart(data.studentId, '24108116');
+  const sanitizedId = sanitizeFilenamePart(data.studentId, 'Cover');
   const fileName = `UAP_${sanitizedCode}_Assignment_${sanitizedId}.pdf`;
   downloadBlob(pdf.output('blob'), fileName);
 }
@@ -471,7 +471,7 @@ export async function exportAssignmentToPdf(data: AssignmentCoverData): Promise<
 export async function exportCtToPdf(data: CtCoverData): Promise<void> {
   const pdf = await buildVectorCoverPdf(buildCtCoverSpec(data));
   const sanitizedCode = sanitizeFilenamePart(data.courseCode, 'CT');
-  const sanitizedId = sanitizeFilenamePart(data.studentId, '24108116');
+  const sanitizedId = sanitizeFilenamePart(data.studentId, 'Cover');
   const fileName = `UAP_CT_Cover_${sanitizedCode}_${sanitizedId}.pdf`;
   downloadBlob(pdf.output('blob'), fileName);
 }

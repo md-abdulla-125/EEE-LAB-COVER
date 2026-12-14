@@ -178,11 +178,11 @@ export async function exportToDocx(data: CoverPageData): Promise<void> {
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: tableBorders,
     rows: [
-      createStudentRow('NAME', data.studentName || 'STUDENT NAME', true),
-      createStudentRow('STUDENT ID', data.studentId || '25201125'),
+      createStudentRow('NAME', data.studentName || '', true),
+      createStudentRow('STUDENT ID', data.studentId || ''),
       createStudentRow('SEMESTER', data.semester || '1st Year 2nd Semester'),
-      createStudentRow('SECTION', data.section || 'A'),
-      createStudentRow('GROUP', data.group || 'A1'),
+      createStudentRow('SECTION', data.section || ''),
+      createStudentRow('GROUP', data.group || ''),
     ],
   });
 
@@ -619,9 +619,9 @@ export async function exportAssignmentToDocx(data: AssignmentCoverData): Promise
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: tableBorders,
     rows: [
-      createStudentRow('NAME', data.studentName || 'Md. Abdullah Sarkar Shihab', true),
-      createStudentRow('REG. NO.', data.studentId || '24108116'),
-      createStudentRow('SECTION', data.section || 'C'),
+      createStudentRow('NAME', data.studentName || '', true),
+      createStudentRow('REG. NO.', data.studentId || ''),
+      createStudentRow('SECTION', data.section || ''),
     ],
   });
 
@@ -812,7 +812,7 @@ export async function exportAssignmentToDocx(data: AssignmentCoverData): Promise
 
   const blob = await Packer.toBlob(doc);
   const cleanCode = sanitizeFilenamePart(data.courseCode, 'Assignment');
-  const cleanId = sanitizeFilenamePart(data.studentId, '24108116');
+  const cleanId = sanitizeFilenamePart(data.studentId, 'Cover');
   const fileName = `UAP_Assignment_${cleanCode}_${cleanId}.docx`;
 
   downloadBlob(blob, fileName);
@@ -981,7 +981,7 @@ export async function exportCtToDocx(data: CtCoverData): Promise<void> {
       createMiddleRow('COURSE TITLE', courseTitle, true),
       createMiddleRow('COURSE CODE', courseCode, true),
       createMiddleRow('CLASS TEST NO.', ctNumber, true),
-      createMiddleRow('SECTION', data.section || 'A', true),
+      createMiddleRow('SECTION', data.section || '', true),
       createMiddleRow('DATE OF CT', data.date || '25 October 2026', false),
     ],
   });
@@ -990,9 +990,9 @@ export async function exportCtToDocx(data: CtCoverData): Promise<void> {
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: tableBorders,
     rows: [
-      createStudentRow('NAME', data.studentName || 'Your Name', true),
-      createStudentRow('REG. NO.', data.studentId || '24108116'),
-      createStudentRow('SECTION', data.section || 'A'),
+      createStudentRow('NAME', data.studentName || '', true),
+      createStudentRow('REG. NO.', data.studentId || ''),
+      createStudentRow('SECTION', data.section || ''),
     ],
   });
 
@@ -1183,7 +1183,7 @@ export async function exportCtToDocx(data: CtCoverData): Promise<void> {
 
   const blob = await Packer.toBlob(doc);
   const cleanCode = sanitizeFilenamePart(data.courseCode, 'CT');
-  const cleanId = sanitizeFilenamePart(data.studentId, '24108116');
+  const cleanId = sanitizeFilenamePart(data.studentId, 'Cover');
   const fileName = `UAP_CT_Cover_${cleanCode}_${cleanId}.docx`;
 
   downloadBlob(blob, fileName);

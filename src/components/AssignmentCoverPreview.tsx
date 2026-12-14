@@ -178,7 +178,7 @@ export const AssignmentCoverPreview = forwardRef<HTMLDivElement, AssignmentCover
                     <span className="w-28 font-bold uppercase inline-block shrink-0">NAME</span>
                     <span className="w-5 font-bold text-center shrink-0">:</span>
                     <span className="font-semibold flex-1 break-words leading-tight">
-                      {data.studentName || 'Md. Abdullah Sarkar Shihab'}
+                      {data.studentName || ''}
                     </span>
                   </div>
 
@@ -188,14 +188,14 @@ export const AssignmentCoverPreview = forwardRef<HTMLDivElement, AssignmentCover
                     </span>
                     <span className="w-5 font-bold text-center shrink-0">:</span>
                     <span className="font-normal font-mono text-[14px] flex-1">
-                      {data.studentId || '24108116'}
+                      {data.studentId || ''}
                     </span>
                   </div>
 
                   <div className="flex items-baseline">
                     <span className="w-28 font-bold uppercase inline-block shrink-0">SECTION</span>
                     <span className="w-5 font-bold text-center shrink-0">:</span>
-                    <span className="font-normal flex-1">{data.section || 'C'}</span>
+                    <span className="font-normal flex-1">{data.section || ''}</span>
                   </div>
                 </div>
 

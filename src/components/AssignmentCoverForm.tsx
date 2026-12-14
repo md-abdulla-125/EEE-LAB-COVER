@@ -237,7 +237,7 @@ export const AssignmentCoverForm: React.FC<AssignmentCoverFormProps> = ({
                 type="text"
                 value={data.studentName || ''}
                 onChange={(e) => updateField('studentName', e.target.value)}
-                placeholder="e.g. Md. Abdullah Sarkar Shihab"
+                placeholder="Enter your full name"
                 className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[16px] sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition min-h-[44px]"
               />
             </div>
@@ -252,7 +252,7 @@ export const AssignmentCoverForm: React.FC<AssignmentCoverFormProps> = ({
                   type="text"
                   value={data.studentId || ''}
                   onChange={(e) => updateField('studentId', e.target.value)}
-                  placeholder="e.g. 24108116"
+                  placeholder="Enter registration number"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[16px] sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition min-h-[44px]"
                 />
               </div>
@@ -265,7 +265,7 @@ export const AssignmentCoverForm: React.FC<AssignmentCoverFormProps> = ({
                   type="text"
                   value={data.section || ''}
                   onChange={(e) => updateField('section', e.target.value)}
-                  placeholder="e.g. C"
+                  placeholder="Enter section (e.g. C)"
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[16px] sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00B7CD]/20 focus:border-[#00B7CD] transition min-h-[44px]"
                 />
               </div>

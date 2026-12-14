@@ -330,7 +330,7 @@ export const PdfCutter: React.FC = () => {
             </div>
             <div>
               <h2 className="text-lg font-bold text-slate-800">
-                6. PDF Cutter & Splitter
+                7. PDF Cutter & Splitter
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Cut specific pages, extract sections, delete unwanted sheets, or split your report into separate files.
